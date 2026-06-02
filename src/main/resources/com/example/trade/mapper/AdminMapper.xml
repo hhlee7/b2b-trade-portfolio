@@ -299,7 +299,7 @@
 	</select>
 	
 	<!-- 기업 회원의 배송 현황 조회 -->
-	<select id="selectBizDeliveryList" resultType="map">
+	<select id="selectBizDeliveryList" parameterType="com.example.trade.dto.Page" resultType="map">
 		SELECT
 			c.contract_no AS contractNo,
 			c.down_payment AS downPayment,
@@ -330,18 +330,35 @@
 			ct.container_no AS containerNo,
 			cd.contract_delivery_no AS contractDeliveryNo
 		FROM contract c
-		INNER JOIN quotation q
+		STRAIGHT_JOIN quotation q
 			ON c.quotation_no = q.quotation_no
-		INNER JOIN product_request pr
+		STRAIGHT_JOIN product_request pr
 			ON q.product_request_no = pr.product_request_no
 			AND pr.sub_product_request_no = 1
-		INNER JOIN address a
+		STRAIGHT_JOIN address a
 			ON pr.address_no = a.address_no
-		INNER JOIN container ct
+		STRAIGHT_JOIN container ct
 			ON c.contract_no = ct.contract_no
 		LEFT JOIN contract_delivery cd
 			ON ct.container_no = cd.container_no
-		ORDER BY c.contract_no DESC;
+		<where>
+			<if test="searchWord != null and searchWord != ''">
+				c.contract_no LIKE CONCAT('%', #{searchWord}, '%')
+			</if>
+		</where>
+		ORDER BY c.contract_no DESC
+		LIMIT #{beginRow}, #{rowPerPage}
+	</select>
+
+	<!-- 기업 회원의 배송 현황 전체 행 수 조회 -->
+	<select id="selectBizDeliveryListTotalCount" parameterType="com.example.trade.dto.Page" resultType="int">
+		SELECT COUNT(*)
+		FROM contract c
+		<where>
+			<if test="searchWord != null and searchWord != ''">
+				c.contract_no LIKE CONCAT('%', #{searchWord}, '%')
+			</if>
+		</where>
 	</select>
 	
 	<!-- 배송 처리 후 기업 회원 주문 조회 -->

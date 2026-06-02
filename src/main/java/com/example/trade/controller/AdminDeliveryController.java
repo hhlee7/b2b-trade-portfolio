@@ -4,6 +4,7 @@ import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 
+import com.example.trade.dto.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,9 +26,24 @@ public class AdminDeliveryController {
 	
 	// 기업 회원의 배송 현황 페이지
 	@GetMapping("/admin/bizDeliveryList")
-	public String bizDeliveryList(Model model) {
-		List<Map<String, Object>> bizDeliveryList = adminDeliveryService.getBizDeliveryList();
+	public String bizDeliveryList(Model model
+								,@RequestParam(defaultValue = "10") int rowPerPage
+								,@RequestParam(defaultValue = "1") int currentPage
+								,@RequestParam(defaultValue = "") String searchWord
+								,@RequestParam(defaultValue = "all") String searchType) {
+
+		// Page 객체 생성 (DB 조회 전 totalCount = 0으로 초기화)
+		Page page = new Page(rowPerPage, currentPage, 0, searchWord, searchType);
+
+		// 전체 행 수 조회
+		int totalCount = adminDeliveryService.getBizDeliveryListTotalCount(page);
+		page.setTotalCount(totalCount);
+
+		List<Map<String, Object>> bizDeliveryList = adminDeliveryService.getBizDeliveryList(page);
+
 		model.addAttribute("bizDeliveryList", bizDeliveryList);
+		model.addAttribute("page", page);
+
 		return "admin/bizDeliveryList";
 	}
 	

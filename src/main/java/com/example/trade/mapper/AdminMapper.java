@@ -81,7 +81,10 @@ public interface AdminMapper {
 	List<Map<String, Object>> selectAlarmList();
 
 	// 기업 회원의 배송 현황 조회
-	List<Map<String, Object>> selectBizDeliveryList();
+	List<Map<String, Object>> selectBizDeliveryList(Page page);
+
+	// 기업 회원 배송 전체 행 수 조회
+	int selectBizDeliveryListTotalCount(Page page);
 
 	// 개인 회원 배송 현황 조회
 	List<Map<String, Object>> selectPersonalDeliveryList();

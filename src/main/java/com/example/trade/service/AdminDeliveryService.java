@@ -23,8 +23,13 @@ public class AdminDeliveryService {
 	}
 	
 	// 기업 회원의 배송 현황 조회
-	public List<Map<String, Object>> getBizDeliveryList() {
-		return adminMapper.selectBizDeliveryList();
+	public List<Map<String, Object>> getBizDeliveryList(Page page) {
+		return adminMapper.selectBizDeliveryList(page);
+	}
+
+	// 기업 회원의 배송 리스트 전체 행 수 조회
+	public int getBizDeliveryListTotalCount(Page page) {
+		return adminMapper.selectBizDeliveryListTotalCount(page);
 	}
 
 	// 개인 회원 배송 현황 조회

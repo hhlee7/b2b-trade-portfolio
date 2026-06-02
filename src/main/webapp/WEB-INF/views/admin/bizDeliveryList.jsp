@@ -12,67 +12,14 @@
 <!-- Bootstrap5 + DataTables CSS -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
-<style>
-	body {
-		font-family: "SUIT", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Arial, sans-serif;
-		background: #fff;
-	}
-	
-	a {	text-decoration: none;
-		color: inherit;
-	}
-	
-	#table th #table td {
-		text-align: center !important;
-	}
-	
-	/* 테이블 헤더 가운데 정렬 */
-	table.dataTable thead th {
-		text-align: center !important;
-		padding-right: 20px !important; /* 아이콘 공간 확보 */
-		vertical-align: middle; /* 텍스트와 아이콘 세로 가운데 정렬 */
-	}
-	
-	/* 정렬 아이콘 위치 조정 */
-	table.dataTable thead .sorting:after,
-	table.dataTable thead .sorting_asc:after,
-	table.dataTable thead .sorting_desc:after {
-		right: 5px;  /* 아이콘을 헤더 오른쪽 끝으로 이동 */
-		left: auto;
-	}
-	
-	/* 검색창 길이 설정 */
-	.dataTables_filter input {
-		width: 300px !important;
-	}
-	
-	/* 현재 페이지(active) 버튼 */
-	.dataTables_wrapper .dataTables_paginate .page-item.active .page-link {
-		background-color: #000 !important; /* 검정 배경 */
-		color: #fff !important;           /* 흰 글씨 */
-		border-color: #000 !important;
-	}
-
-	/* 일반 페이지 버튼 (흰 배경 + 검정 글씨) */
-	.dataTables_wrapper .dataTables_paginate .page-item .page-link {
-		color: #000 !important;
-		background-color: #fff !important;
-	}
-
-	/* hover 시 (일반 버튼만) */
-	.dataTables_wrapper .dataTables_paginate .page-item:not(.active):not(.disabled) .page-link:hover {
-		background-color: #f2f2f2 !important;
-		color: #000 !important;
-	}
-
-	/* disabled 버튼 (이전/다음 비활성화 시) */
-	.dataTables_wrapper .dataTables_paginate .page-item.disabled .page-link {
-		color: #6c757d !important;        /* 글씨 회색 */
-		background-color: #f8f9fa !important; /* 연한 회색 배경 */
-		border-color: #dee2e6 !important; /* 연한 회색 테두리 */
-		pointer-events: none;             /* 클릭 안되게 */
-	}
-</style>
+	<style>
+		body { font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Arial, sans-serif; }
+		a { text-decoration: none; color: inherit; }
+		.board-tools { display:flex; gap:8px; align-items:center; justify-content:flex-end; margin-bottom:12px; }
+		.board-total { color:#6c757d; font-size:.9rem; margin-right:auto; }
+		.board-search { display:flex; gap:6px; }
+		.board-table th, .board-table td { padding:14px 12px; border-bottom:1px solid #e9ecef; }
+	</style>
 </head>
 <body>
 
@@ -87,6 +34,18 @@
 
 	<div class="container-xl py-3">
 		<h1 class="h4 mb-3">배송 관리(기업 회원)</h1>
+
+		<!-- 총 건수 / 문의 등록 페이지 / 검색 -->
+		<div class="board-tools">
+			<div class="board-total">총 ${page.totalCount}건</div>
+			<div class="board-search">
+				<input type="text" id="searchWord" value="${page.searchWord}" class="form-control form-control-sm" placeholder="검색어 입력">
+				<button type="button" id="searchBtn" class="btn btn-dark btn-sm">
+					<i class="bi bi-search"></i>
+				</button>
+			</div>
+		</div>
+	</div>
 	
 		<table id="table" class="table table-bordered table-hover datatable text-center nowrap">
 			<thead class="table-light">
@@ -143,39 +102,63 @@
 				</c:forEach>
 			</tbody>
 		</table>
-	
-	</div>
-	
+
+		<!-- 페이징 영역 -->
+		<div class="category-pagination mt-4">
+			<nav>
+				<ul class="justify-content-center">
+					<!-- 이전 버튼 -->
+					<c:if test="${page.hasPrevBlock()}">
+						<li>
+							<a href="?currentPage=${page.startPage - 1}&searchWord=${page.searchWord}">
+								<i class="bi bi-chevron-left"></i>
+							</a>
+						</li>
+					</c:if>
+
+					<!-- 페이지 번호 -->
+					<c:forEach begin="${page.startPage}" end="${page.endPage}" var="i">
+						<li>
+							<a href="?currentPage=${i}&searchWord=${page.searchWord}" class="${i == page.currentPage ? 'active' : ''}">${i}</a>
+						</li>
+					</c:forEach>
+
+					<!-- 다음 버튼 -->
+					<c:if test="${page.hasNextBlock()}">
+						<li>
+							<a href="?currentPage=${page.endPage + 1}&searchWord=${page.searchWord}">
+								<i class="bi bi-chevron-right"></i>
+							</a>
+						</li>
+					</c:if>
+				</ul>
+			</nav>
+		</div>
+
 <!-- 공통 풋터 -->
 <%@include file="/WEB-INF/common/footer/footer.jsp"%>
 
-<!-- JS -->
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-	$(function() {
-		$('#table').DataTable({
-			scrollX: true,  // 가로 스크롤 활성화
-			searching : true, // 검색창 표시 여부
-			ordering : true, // 정렬 기능(컬럼 헤더 클릭 시 오름/내림차순 정렬)
-			paging : true, // 페이징
-			pageLength : 10, // 페이지당 행 수
-			lengthMenu : [10, 25, 50], // 페이징당 행 수 선택 옵션
-			info : true, // "총 x건 중 n–m" 정보 표시
-			autoWidth : false, // 자동 열 너비 계산 비활성화 (CSS width 우선 적용)
+	$(document).ready(function() {
+		// 검색 기능
+		function targetSearch() {
+			const searchWord = $('#searchWord').val();
+			const url = new URL(window.location.href);
 
-			// 한글 옵션
-			language : {
-				search : '<i class="bi bi-search"></i>', // 검색창 왼쪽 레이블
-				lengthMenu : '_MENU_ 개씩 보기', // 페이지당 행 개수 드롭다운 문구
-				info : '총 _TOTAL_건 중 _START_–_END_', // 페이지 정보 문구
-				infoEmpty : '조회된 데이터가 없습니다.', // 데이터가 없을 때 info 영역 문구
-				zeroRecords : '일치하는 데이터가 없습니다.', // 검색 결과가 없을 때 문구
-				paginate : { // 페이지네이션 버튼 텍스트
-					first : '처음', last : '마지막', next : '다음', previous : '이전'
-				}
+			url.searchParams.set('searchWord', searchWord);
+			url.searchParams.set('currentPage', 1);
+
+			location.href = url.toString();
+		}
+
+		// 버튼 클릭 시 검색
+		$('#searchBtn').click(targetSearch);
+
+		// 엔터 키 입력 시 검색
+		$('#searchWord').keypress(function(e) {
+			if (e.which === 13) { // 13 = Enter 키 코드
+				targetSearch();
 			}
 		});
 	});
