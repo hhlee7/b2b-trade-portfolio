@@ -39,7 +39,7 @@
 		<div class="board-tools">
 			<div class="board-total">총 ${page.totalCount}건</div>
 			<div class="board-search">
-				<input type="text" id="searchWord" value="${page.searchWord}" class="form-control form-control-sm" placeholder="검색어 입력">
+				<input type="text" id="searchWord" value="${page.searchWord}" class="form-control form-control-sm" placeholder="계약 번호 검색">
 				<button type="button" id="searchBtn" class="btn btn-dark btn-sm">
 					<i class="bi bi-search"></i>
 				</button>
@@ -134,6 +134,7 @@
 				</ul>
 			</nav>
 		</div>
+
 
 <!-- 공통 풋터 -->
 <%@include file="/WEB-INF/common/footer/footer.jsp"%>

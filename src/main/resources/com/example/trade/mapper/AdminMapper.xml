@@ -273,7 +273,7 @@
 				WHEN 'ROLE' THEN ct.code_name
 				WHEN 'ALL'  THEN '전체회원'
 			END AS targetDisplay,
-			
+
 			CASE n.notification_type
 				WHEN 'NC001' THEN '주문'
 				WHEN 'NC002' THEN '배송'
@@ -282,7 +282,7 @@
 				WHEN 'NC005' THEN '시스템'
 				WHEN 'NC006' THEN '기타'
 			END AS notificationType,
-			
+
 			n.notification_title AS notificationTitle,
 			n.notification_content AS notificationContent,
 			n.target_url AS targetUrl,
@@ -297,7 +297,7 @@
 		FROM notification n LEFT JOIN comm_tbl ct
 		ON n.target_value = ct.code_number
 	</select>
-	
+
 	<!-- 기업 회원의 배송 현황 조회 -->
 	<select id="selectBizDeliveryList" parameterType="com.example.trade.dto.Page" resultType="map">
 		SELECT
@@ -329,25 +329,30 @@
 			cd.contract_delivery_time AS contractDeliveryTime,
 			ct.container_no AS containerNo,
 			cd.contract_delivery_no AS contractDeliveryNo
-		FROM contract c
-		STRAIGHT_JOIN quotation q
+		FROM (
+			SELECT contract_no
+			FROM contract
+			<where>
+				<if test="searchWord != null and searchWord != ''">
+					contract_no = #{searchWord}
+				</if>
+			</where>
+			ORDER BY contract_no DESC
+			LIMIT #{beginRow}, #{rowPerPage}
+		) page
+		INNER JOIN contract c
+		    ON page.contract_no = c.contract_no
+		INNER JOIN quotation q
 			ON c.quotation_no = q.quotation_no
-		STRAIGHT_JOIN product_request pr
+		INNER JOIN product_request pr
 			ON q.product_request_no = pr.product_request_no
 			AND pr.sub_product_request_no = 1
-		STRAIGHT_JOIN address a
+		INNER JOIN address a
 			ON pr.address_no = a.address_no
-		STRAIGHT_JOIN container ct
+		INNER JOIN container ct
 			ON c.contract_no = ct.contract_no
 		LEFT JOIN contract_delivery cd
 			ON ct.container_no = cd.container_no
-		<where>
-			<if test="searchWord != null and searchWord != ''">
-				c.contract_no LIKE CONCAT('%', #{searchWord}, '%')
-			</if>
-		</where>
-		ORDER BY c.contract_no DESC
-		LIMIT #{beginRow}, #{rowPerPage}
 	</select>
 
 	<!-- 기업 회원의 배송 현황 전체 행 수 조회 -->
@@ -356,7 +361,7 @@
 		FROM contract c
 		<where>
 			<if test="searchWord != null and searchWord != ''">
-				c.contract_no LIKE CONCAT('%', #{searchWord}, '%')
+				c.contract_no = #{searchWord}
 			</if>
 		</where>
 	</select>
